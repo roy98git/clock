@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精密数码管电子钟 - 最终版</title>
+    <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff;
+            color: #000000;
+            overflow: hidden;
+            user-select: none;
+        }
+        .clock-wrapper { text-align: center; width: 80%; }
+        #time {
+            font-family: 'Digital-7 Mono', 'Courier New', monospace;
+            font-size: 26vw;
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            /* 增强版加粗效果，保留断点 */
+            text-shadow: 
+                0.8px 0px 0px #000, 
+                -0.8px 0px 0px #000, 
+                0px 0.8px 0px #000, 
+                0px -0.8px 0px #000;
+        }
+        .progress-container {
+            width: 40%;
+            height: 2px;
+            background-color: #eeeeee;
+            margin: 2vh auto;
+            position: relative;
+            overflow: hidden;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #000;
+            transition: width 1s linear;
+        }
+        .info-group {
+            margin-top: 1vh;
+            font-family: "Source Han Serif SC", "Songti SC", "SimSun", serif;
+        }
+        #date { font-size: 3vw; font-weight: 400; color: #222; letter-spacing: 0.1em; }
+        #lunar { font-size: 1.8vw; margin-top: 1vh; color: #777; letter-spacing: 0.25em; }
+        @media (min-width: 1200px) {
+            #time { font-size: 320px; text-shadow: 1.2px 0px 0px #000, -1.2px 0px 0px #000; }
+            #date { font-size: 38px; }
+            #lunar { font-size: 24px; }
+            .progress-container { width: 300px; }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="clock-wrapper">
+        <div id="time">00:00</div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+        <div class="info-group">
+            <div id="date">读取中...</div>
+            <div id="lunar">读取中...</div>
+        </div>
+    </div>
+    <script>
+        const lunarHelper = {
+            getLunar: function(d) {
+                const options = { calendar: 'chinese', year: 'numeric', month: 'long', day: 'numeric' };
+                const formatter = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', options);
+                const parts = formatter.formatToParts(d);
+                let lM = '', lD = '';
+                parts.forEach(p => {
+                    if (p.type === 'month') lM = p.value;
+                    if (p.type === 'day') lD = p.value;
+                });
+                const Gan = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+                const Zhi = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+                const ShengXiao = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"];
+                const year = d.getFullYear();
+                const gzYear = Gan[(year - 4) % 10] + Zhi[(year - 4) % 12];
+                const sx = ShengXiao[(year - 4) % 12];
+                return `${gzYear}${sx}年 · ${lM}${lD}`;
+            }
+        };
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = now.getSeconds();
+            document.getElementById('time').innerHTML = h + ":" + m;
+            document.getElementById('progress-bar').style.width = (s / 60) * 100 + "%";
+            if (s === 0 || document.getElementById('date').innerHTML === "读取中...") {
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+                const weekDay = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][now.getDay()];
+                document.getElementById('date').innerHTML = year + "年" + month + "月" + day + "日 · " + weekDay;
+                document.getElementById('lunar').innerHTML = lunarHelper.getLunar(now);
+            }
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
